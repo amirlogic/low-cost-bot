@@ -1,0 +1,36 @@
+{
+  "name": "tg-bot-nlp-js",
+  "version": "0.2.0",
+  "description": "Telegram Bot with NLP libs",
+  "main": "index.js",
+  "scripts": {
+    "start": "node --env-file=.env tgbot.js",
+    "local": "node --env-file=.env localbot.js",
+    "http": "node --watch --env-file=.env http.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "Amir Hachaichi",
+  "license": "ISC",
+  "dependencies": {
+    "@microsoft/microsoft-graph-client": "^3.0.7",
+    "@tavily/core": "^0.7.2",
+    "@upstash/redis": "^1.37.0",
+    "airtable": "^0.12.2",
+    "better-sqlite3": "^12.8.0",
+    "cheerio": "^1.2.0",
+    "chrono-node": "^2.9.0",
+    "date-fns": "^4.1.0",
+    "ejs": "^5.0.1",
+    "grammy": "^1.40.0",
+    "html-to-text": "^9.0.5",
+    "natural": "^8.1.0",
+    "openai": "^6.22.0",
+    "rita": "^3.2.7",
+    "verifalia": "^5.0.0",
+    "voca": "^1.4.1",
+    "wink-eng-lite-web-model": "^1.8.1",
+    "wink-nlp": "^2.4.0",
+    "zod": "^4.3.6"
+  }
+}
