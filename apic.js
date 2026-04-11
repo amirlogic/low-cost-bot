@@ -207,6 +207,27 @@ module.exports = (target="",dyd={})=>{
 
                 break;
 
+                case "duckduckgo":
+
+                // DuckDuckGo search API
+
+                if(!dyd?.search){
+                    reject("No search query provided");
+                    return;
+                }
+
+                const query = encodeURIComponent(dyd?.search);
+
+                const qres = await fetch(`https://api.duckduckgo.com/?q=${query}&format=json&no_html=1&skip_disambig=1`)
+                if(!qres.ok){
+                    reject("Failed to fetch DuckDuckGo search results");
+                    return;
+                }
+
+                resolve(await qres.json())
+
+                break;
+
                 case "verifalia":
 
                 // Verifalia email validation API

@@ -15,6 +15,8 @@ Use pnpm as package manager
 
 ## Files
 
+`bot/engine.js` Bot Engine (contains `doSteps()`)
+
 `http.js`   Web Server
 
 `localbot.js`   Command line chatbot
@@ -24,6 +26,10 @@ Use pnpm as package manager
 `apic.js`  API Calls
 
 `scrapers.js`  Web Scrapers
+
+`dbquery.js`    SQLite Queries
+
+`red.js`    Redis Upstash DB
 
 `stasks.js`  Scheduled tasks, runs at regular interval
 

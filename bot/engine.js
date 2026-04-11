@@ -60,21 +60,36 @@ function createBotEngine({ baseDir = path.resolve(__dirname, "..") } = {}) {
           return { error: err.message };
         }
 
-      case "websearch":
+      case "websearch": {
+        const rawQuery = action.dyd?.query;
+        const query = typeof rawQuery === "string" ? rawQuery.trim() : "";
+        if (!query) {
+          return { error: "No search query provided" };
+        }
         try {
-          // Simple implementation using DuckDuckGo instant answer API
-          const query = encodeURIComponent(action.dyd.query);
-          const response = await fetch(`https://api.duckduckgo.com/?q=${query}&format=json&no_html=1&skip_disambig=1`);
-          const data = await response.json();
+          const data = await apic("tavily", { search: query });
+          const truncate = (text, max = 900) => {
+            if (!text || typeof text !== "string") return "";
+            return text.length <= max ? text : text.slice(0, max) + "…";
+          };
+          const results = (Array.isArray(data.results) ? data.results : []).slice(0, 5).map((r) => ({
+            title: r.title,
+            url: r.url,
+            content: truncate(r.content),
+            score: r.score
+          }));
           return {
-            abstract: data.Abstract,
-            answer: data.Answer,
-            definition: data.Definition,
-            relatedTopics: data.RelatedTopics?.slice(0, 3) || []
+            query: data.query,
+            responseTime: data.responseTime,
+            answer: data.answer,
+            results,
+            images: Array.isArray(data.images) ? data.images.slice(0, 5) : [],
+            requestId: data.requestId
           };
         } catch (err) {
-          return { error: err.message };
+          return { error: err?.message || String(err) };
         }
+      }
 
       default:
         return { error: "Unknown action: " + action.action };
@@ -194,6 +209,31 @@ function createBotEngine({ baseDir = path.resolve(__dirname, "..") } = {}) {
                 cargo.resp = "Scraping Error: " + err;
               }
               delete cargo.url;
+              state.openStep = ENTRY_STEP;
+              break;
+
+            case "duckduckgo":
+              try {
+                const ddgRes = await apic("duckduckgo", { search: cargo.search });
+                const heading = ddgRes?.Heading || "Search Result";
+                const abstract = ddgRes?.AbstractText || ddgRes?.Abstract || "No instant answer available.";
+                const related = Array.isArray(ddgRes?.RelatedTopics)
+                  ? ddgRes.RelatedTopics
+                      .flatMap(item => item?.Topics ? item.Topics : item)
+                      .filter(item => item && item.Text)
+                      .slice(0, 3)
+                  : [];
+
+                let relatedText = "";
+                if (related.length > 0) {
+                  relatedText = "\n\nRelated:\n- " + related.map(item => item.Text).join("\n- ");
+                }
+
+                cargo.resp = `${heading}\n\n${abstract}${relatedText}`;
+              } catch (err) {
+                cargo.resp = "DuckDuckGo Search Error: " + (err?.message || err);
+              }
+              delete cargo.search;
               state.openStep = ENTRY_STEP;
               break;
 

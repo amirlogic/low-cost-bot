@@ -252,6 +252,7 @@ module.exports = (target = "", msgtxt = "", cargo = {}, tokrr = [], isq = false)
                       "- **verifalia**: validate an email address\n" +
                       "- **ip**: lookup IP address information\n" +
                       "- **llm**: chat with an AI assistant\n" +
+                      "- **search**: search the web with DuckDuckGo\n" +
                       "- **textonly**: extract text from a webpage\n" +
                       "- **store**: save the last bot response to a file\n" +
                       "- **reminder**: set a reminder\n" +
@@ -321,6 +322,15 @@ module.exports = (target = "", msgtxt = "", cargo = {}, tokrr = [], isq = false)
         updcargo: procargo,
         end: false,
         nxstp: "textonly-input-url"
+      }
+    }
+
+    if (lower.includes("search")) {
+      return {
+        op: "processing",
+        updcargo: procargo,
+        end: false,
+        nxstp: "search-input-query"
       }
     }
 
@@ -656,6 +666,39 @@ module.exports = (target = "", msgtxt = "", cargo = {}, tokrr = [], isq = false)
     else if (msgtxt.toLowerCase() !== "textonly") {
       procargo.url = msgtxt
       procargo.apic = "textonly"
+      delete procargo.inputkey
+      delete procargo.openstep
+      return {
+        op: "processing",
+        updcargo: procargo,
+        end: true,
+        nxstp: "null"
+      }
+    } else {
+      return {
+        op: "processing",
+        updcargo: procargo,
+        end: true,
+        nxstp: "null"
+      }
+    }
+  }
+  else if(target === "search-input-query"){
+
+    if(!cargo.hasOwnProperty("inputkey") || cargo.inputkey !== "searchquery"){
+      procargo.inputkey = "searchquery"
+      procargo.openstep = "search-input-query"
+      procargo.resp = "What do you want to search for?"
+      return {
+        op: "processing",
+        updcargo: procargo,
+        end: true,
+        nxstp: "null"
+      }
+    }
+    else if (msgtxt.trim().toLowerCase() !== "search") {
+      procargo.search = msgtxt.trim()
+      procargo.apic = "duckduckgo"
       delete procargo.inputkey
       delete procargo.openstep
       return {

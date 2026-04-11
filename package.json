@@ -1,19 +1,20 @@
 {
   "name": "tg-bot-nlp-js",
-  "version": "0.2.0",
-  "description": "Telegram Bot with NLP libs",
+  "version": "0.3.0",
+  "description": "Low Token Assistant",
   "main": "index.js",
   "scripts": {
     "start": "node --env-file=.env tgbot.js",
     "local": "node --env-file=.env localbot.js",
     "http": "node --watch --env-file=.env http.js",
+    "env:save": "node --env-file=.env save-envkeys.js",
+    "env:restore": "node --env-file=.env restore-envkeys.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
   "author": "Amir Hachaichi",
   "license": "ISC",
   "dependencies": {
-    "@microsoft/microsoft-graph-client": "^3.0.7",
     "@tavily/core": "^0.7.2",
     "@upstash/redis": "^1.37.0",
     "airtable": "^0.12.2",

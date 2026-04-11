@@ -3,6 +3,8 @@ const { Bot } = require("grammy");
 
 const { Redis } = require('@upstash/redis')
 
+const red = require('./red');
+
 const bot = new Bot(process.env.BOT_TOKEN);
 const chatId = process.env.TG_CHATIDS;
 
@@ -47,12 +49,7 @@ async function processReminders() {
 
 async function upstashRefresh() {
 
-  const redis = new Redis({
-    url: process.env?.UPSTASH_REDIS_REST_URL,
-    token: process.env?.UPSTASH_REDIS_REST_TOKEN,
-  })
-
-  return await redis.set('carousel', Math.random().toString());
+    return await red('carousel');
 
 }
 
